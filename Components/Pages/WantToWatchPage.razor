@@ -53,11 +53,13 @@
         </div>
     </BodyTemplate>
 </Modal>
+<Toasts class="p-3" Messages="@messages" AutoHide="true" Delay="5000" Placement="ToastsPlacement.TopRight" />
 @code
 {
     private moviesDB db;
     private WantToWatch _wantToWatch { get; set; }
     private List<WantToWatch> movieList = new();
+    List<ToastMessage> messages = new List<ToastMessage>();
     string rentAdress;
     [Inject] ToastService ToastService { get; set; } = default!;
     private Modal modal = default!;

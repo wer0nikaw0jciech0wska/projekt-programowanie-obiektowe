@@ -92,9 +92,11 @@
         }
     }
 </div>
+<Toasts class="p-3" Messages="@messages" AutoHide="true" Delay="5000" Placement="ToastsPlacement.TopRight" />
 @code {
     private moviesDB db;
     private List<Movies.MyCollection> movieList = new();
+    List<ToastMessage> messages = new List<ToastMessage>();
     [Inject] ToastService ToastService { get; set; } = default!;
     protected override async Task OnInitializedAsync()
     {
