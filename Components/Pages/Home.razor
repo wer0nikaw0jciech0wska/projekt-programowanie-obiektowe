@@ -1,13 +1,12 @@
 ﻿@page "/"
-@* @inject database.moviesDB db *@
-@inject IDbContextFactory<database.moviesDB> dbFactory
+@inject IDbContextFactory<moviesDB> dbFactory
 @using BlazorBootstrap
 @using Microsoft.EntityFrameworkCore
 @using project.database
 @using project.Movies
 @implements IDisposable
 @rendermode InteractiveServer
-@inject IJSRuntime Js
+
 <PageTitle>Home</PageTitle>
 <h1>Filmy</h1>
 <h2>Dramat</h2>
@@ -178,8 +177,8 @@
 {
     private moviesDB db;
     private Movie _movie { get; set; }
-    private List<Movie> movieList = new();
-    List<ToastMessage> messages = new List<ToastMessage>();
+    private List<Movie> movieList = new ();
+    List<ToastMessage> messages = new ();
     string rentAdress;
     
     [Inject] ToastService ToastService { get; set; } = default!;
@@ -207,7 +206,7 @@
         var currentDate = DateOnly.FromDateTime(DateTime.Now);
         string returnDate = currentDate.AddDays(7).ToString("dd/MM/yyyy");
         
-        var CollectionMovie = new Movies.MyCollection
+        var CollectionMovie = new MyCollection
         {
             Title = movie.Title,
             Year = movie.Year,
@@ -222,15 +221,10 @@
         ToastService.Notify(new(ToastType.Success, $"Film \"{CollectionMovie.Title}\" został wypożyczony."));
         await modal.HideAsync();
     }
-    
-    private async Task ShowAlert(string title)
-    {
-        var alertMessage = $"Film \"{title}\" został dodany do twojej kolekcji.";
-        await Js.InvokeVoidAsync("alert", alertMessage);
-    }
+
     private async Task AddToWTW(Movie movie)
     {
-        var WantToWatchmovie = new Movies.WantToWatch
+        var WantToWatchmovie = new WantToWatch
         {
             Title = movie.Title,
             Year = movie.Year,
@@ -238,7 +232,6 @@
         };
         db.WantToWatch.Add(WantToWatchmovie);
         await db.SaveChangesAsync();
-        //await ShowAlertWTW(WantToWatchmovie.Title);
         ToastService.Notify(new(ToastType.Success, $"Film \"{WantToWatchmovie.Title}\" został dodany do listy do obejrzenia."));
     }
     

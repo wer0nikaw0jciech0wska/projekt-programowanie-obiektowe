@@ -1,8 +1,6 @@
 ﻿@page "/my-collection"
 @rendermode InteractiveServer
-@* @inject database.moviesDB db *@
-@inject IDbContextFactory<database.moviesDB> dbFactory
-@using System.Runtime.InteropServices.JavaScript
+@inject IDbContextFactory<moviesDB> dbFactory
 @using BlazorBootstrap
 @implements IDisposable
 @using Microsoft.EntityFrameworkCore
@@ -33,8 +31,7 @@
                     }
                     else
                     {
-                        <CardSubTitle Class="mb-2 text-muted" Style="font-size: 0.75rem">- / 5</CardSubTitle>
-                        <div>
+                        <div style="margin-bottom: 0.5rem">
                             <button class="btn btn-outline-primary btn-sm" @onclick="(e=>rateMovie(mov))">
                                 <span class="bi bi-star" aria-hidden="true" style="color:#000000;height: 100%"></span>
                                 Oceń
@@ -78,7 +75,6 @@
                     }
                     else
                     {
-                        <CardSubTitle Class="mb-2 text-muted" Style="font-size: 0.75rem">- / 5</CardSubTitle>
                         <div>
                             <button class="btn btn-outline-primary btn-sm" @onclick="(e=>rateMovie(mov))">
                                 <span class="bi bi-star" aria-hidden="true" style="color:#000000;height: 100%"></span>
@@ -86,7 +82,6 @@
                             </button>
                         </div>
                     }
-                    @* <CardText>@mov.Note</CardText> //if *@
                 </CardBody>
             </Card>
         }
@@ -95,8 +90,8 @@
 <Toasts class="p-3" Messages="@messages" AutoHide="true" Delay="5000" Placement="ToastsPlacement.TopRight" />
 @code {
     private moviesDB db;
-    private List<Movies.MyCollection> movieList = new();
-    List<ToastMessage> messages = new List<ToastMessage>();
+    private List<MyCollection> movieList = new();
+    List<ToastMessage> messages = new ();
     [Inject] ToastService ToastService { get; set; } = default!;
     protected override async Task OnInitializedAsync()
     {

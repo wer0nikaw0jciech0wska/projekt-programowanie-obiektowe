@@ -2,12 +2,10 @@
 @rendermode InteractiveServer
 @using Microsoft.EntityFrameworkCore
 @using project.Movies
-@* @inject database.moviesDB db *@
-@inject IDbContextFactory<database.moviesDB> dbFactory
+@inject IDbContextFactory<moviesDB> dbFactory
 @implements IDisposable
 @using BlazorBootstrap
 @using project.database
-@inject IJSRuntime Js
 
 <PageTitle>WantToWatch</PageTitle>
 
@@ -59,7 +57,7 @@
     private moviesDB db;
     private WantToWatch _wantToWatch { get; set; }
     private List<WantToWatch> movieList = new();
-    List<ToastMessage> messages = new List<ToastMessage>();
+    List<ToastMessage> messages = new ();
     string rentAdress;
     [Inject] ToastService ToastService { get; set; } = default!;
     private Modal modal = default!;
@@ -101,7 +99,7 @@
         var currentDate = DateOnly.FromDateTime(DateTime.Now);
         string returnDate = currentDate.AddDays(7).ToString("dd/MM/yyyy");
         
-        var CollectionMovie = new Movies.MyCollection
+        var CollectionMovie = new MyCollection
         {
             Title = movie.Title,
             Year = movie.Year,
