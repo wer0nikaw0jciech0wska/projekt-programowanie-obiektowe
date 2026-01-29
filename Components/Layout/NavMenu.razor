@@ -1,0 +1,29 @@
+﻿<div class="top-row ps-3 navbar navbar-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="">project</a>
+    </div>
+</div>
+
+<input type="checkbox" title="Navigation menu" class="navbar-toggler"/>
+
+<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
+    <nav class="nav flex-column">
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
+                <span class="bi-house-heart" aria-hidden="true" style="margin-right: 0.75rem"></span> Home
+            </NavLink>
+        </div>
+
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="my-collection">
+                <span class="bi-cassette" aria-hidden="true" style="margin-right: 0.75rem"></span> MyCollection
+            </NavLink>
+        </div>
+
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="want-to-watch">
+                <span class="bi-arrow-through-heart" aria-hidden="true" style="margin-right: 0.75rem"></span> WantToWatch
+            </NavLink>
+        </div>
+    </nav>
+</div>
