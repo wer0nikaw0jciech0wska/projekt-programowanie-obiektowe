@@ -17,7 +17,7 @@ public class MyCollection
     public int Year { get; set; }
     public string Genre { get; set; }
     public int? Rate { get; set; }
-    public string? Note { get; set; }
+    public string Adres { get; set; }
     public string DataZwrotu { get; set; }
     public string Status { get; set; }
 }

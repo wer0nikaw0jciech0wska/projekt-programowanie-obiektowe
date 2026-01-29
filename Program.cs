@@ -9,7 +9,7 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 builder.Services.AddBlazorBootstrap();
 
-builder.Services.AddDbContext<moviesDB>(options =>
+builder.Services.AddDbContextFactory<moviesDB>(options =>
 {
     var connectionString = builder.Configuration.GetConnectionString("Db");
     options.UseNpgsql(connectionString);

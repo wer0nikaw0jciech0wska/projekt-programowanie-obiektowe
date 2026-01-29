@@ -2,8 +2,11 @@
 @rendermode InteractiveServer
 @using Microsoft.EntityFrameworkCore
 @using project.Movies
-@inject database.moviesDB db
+@* @inject database.moviesDB db *@
+@inject IDbContextFactory<database.moviesDB> dbFactory
+@implements IDisposable
 @using BlazorBootstrap
+@using project.database
 @inject IJSRuntime Js
 
 <PageTitle>WantToWatch</PageTitle>
@@ -12,43 +15,87 @@
 <div style="overflow-x: auto; white-space: wrap; scrollbar-width: none">
     @foreach (var mov in movieList)
     {
-            string img_name = mov.Title.ToLower().Replace(' ', '_')+".jpg";
-            <Card Class="mb-4" Style="display:inline-block ;width:18rem; margin-right: 8px">
-                <img class="rounded-top" src="/Posters/@img_name" style="height: 380px; width: 100%"/>
-                <CardBody>
-                    <CardTitle Style="font-size: 1rem">@mov.Title</CardTitle>
-                    <CardSubTitle Class="mb-2 text-muted" Style="font-size: 0.75rem">@mov.Year</CardSubTitle>
-                    <div style="display:flex;gap:8px;flex-direction:row">
-                        <div>
-                            <button class="btn btn-outline-primary" @onclick="(e => RentfromWatchList(mov))">
-                                <span class="bi bi-plus" aria-hidden="true" style="color:#000000;height: 100%"></span>
-                            </button>
-                        </div>
-                        <div>
-                            <button class="btn btn-outline-primary" @onclick="(e => Delete(mov))">usuń</button>
-                        </div>
+        string img_name = mov.Title.ToLower().Replace(' ', '_')+".jpg";
+        <Card Class="mb-4" Style="display:inline-block ;width:18rem; margin-right: 8px">
+            <img class="rounded-top" src="/Posters/@img_name" style="height: 380px; width: 100%"/>
+            <CardBody>
+                <CardTitle Style="font-size: 1rem">@mov.Title</CardTitle>
+                <CardSubTitle Class="mb-2 text-muted" Style="font-size: 0.75rem">@mov.Year</CardSubTitle>
+                <div style="display:flex;gap:8px;flex-direction:row">
+                    <div>
+                        <button class="btn btn-outline-primary" @onclick="(e => ShowRentModal(mov))">
+                            <span class="bi bi-plus" aria-hidden="true" style="color:#000000;height: 100%"></span>
+                        </button>
                     </div>
-                </CardBody>
-            </Card>
+                    <div>
+                        <button class="btn btn-outline-primary" @onclick="(e => Delete(mov))">usuń</button>
+                    </div>
+                </div>
+            </CardBody>
+        </Card>
     }
 </div>
+<Modal @ref="modal" Title="Wypożycz" IsVerticallyCentered="true">
+    <BodyTemplate>
+        <div>
+            <label class="form-label">
+                Tytuł, rok:
+                <h5> @_wantToWatch.Title, @_wantToWatch.Year </h5>
+            </label>
+            <select class="form-control" @bind="rentAdress">
+                @foreach (string adres in adresses)
+                {
+                    <option value="@adres">@adres</option>
+                }
+            </select>
+            <br/>
+            <button class="btn btn-primary" @onclick="(e => RentfromWatchList(_wantToWatch, rentAdress))">Wypożycz</button>
+        </div>
+    </BodyTemplate>
+</Modal>
 @code
 {
+    private moviesDB db;
+    private WantToWatch _wantToWatch { get; set; }
     private List<WantToWatch> movieList = new();
+    string rentAdress;
+    [Inject] ToastService ToastService { get; set; } = default!;
+    private Modal modal = default!;
+    public static string[] adresses =
+    {
+        "Wybierz adres",
+        "Adres 1",
+        "Adres 2",
+        "Adres 3",
+        "Adres 4"
+    };
     protected override async Task OnInitializedAsync()
     {
+        db = dbFactory.CreateDbContext();
         movieList = await db.WantToWatch.ToListAsync();
     }
 
+    private async Task ShowRentModal(WantToWatch movie)
+    {
+        _wantToWatch = movie;
+        await modal.ShowAsync();
+    }
+    
     private async Task Delete(WantToWatch WTW)
     {
         db.WantToWatch.Remove(WTW);
         await db.SaveChangesAsync();
+        ToastService.Notify(new(ToastType.Danger, $"Film \"{WTW.Title}\" został usunięty z listy."));
         movieList.Remove(WTW);
         StateHasChanged();
     }
-    private async Task RentfromWatchList(WantToWatch movie)
+    private async Task RentfromWatchList(WantToWatch movie, string adres)
     {
+        if (string.IsNullOrWhiteSpace(adres))
+        {
+            ToastService.Notify(new(ToastType.Danger, $"Coś poszło nie tak"));
+            return;
+        }
         var currentDate = DateOnly.FromDateTime(DateTime.Now);
         string returnDate = currentDate.AddDays(7).ToString("dd/MM/yyyy");
         
@@ -58,17 +105,18 @@
             Year = movie.Year,
             Genre = movie.Genre,
             Rate = null,
-            Note = null,
+            Adres = adres,
             Status = "wypożyczone",
             DataZwrotu = returnDate
         };
         db.MyCollection.Add(CollectionMovie);
         await db.SaveChangesAsync();
-        await ShowAlert(CollectionMovie.Title);
+        ToastService.Notify(new(ToastType.Success, $"Film \"{CollectionMovie.Title}\" został wypożyczony."));
+        await modal.HideAsync();
     }
-    private async Task ShowAlert(string title)
+    
+    public void Dispose()
     {
-        var alertMessage = $"Film \"{title}\" został dodany do twojej kolekcji.";
-        await Js.InvokeVoidAsync("alert", alertMessage);
+        db?.Dispose();
     }
 }

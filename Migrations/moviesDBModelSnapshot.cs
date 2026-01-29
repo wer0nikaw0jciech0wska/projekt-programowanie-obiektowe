@@ -53,15 +53,16 @@ namespace project.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ID"));
 
+                    b.Property<string>("Adres")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<string>("DataZwrotu")
                         .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("Genre")
                         .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("Note")
                         .HasColumnType("text");
 
                     b.Property<int?>("Rate")

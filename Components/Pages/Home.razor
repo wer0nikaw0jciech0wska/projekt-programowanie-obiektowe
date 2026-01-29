@@ -1,12 +1,14 @@
 ﻿@page "/"
-@inject database.moviesDB db
+@* @inject database.moviesDB db *@
+@inject IDbContextFactory<database.moviesDB> dbFactory
 @using BlazorBootstrap
 @using Microsoft.EntityFrameworkCore
+@using project.database
 @using project.Movies
+@implements IDisposable
 @rendermode InteractiveServer
 @inject IJSRuntime Js
 <PageTitle>Home</PageTitle>
-
 <h1>Filmy</h1>
 <h2>Dramat</h2>
 <div style="overflow-x: auto; white-space: nowrap; scrollbar-width: none">
@@ -22,7 +24,7 @@
                     <CardSubTitle Class="mb-2 text-muted" Style="font-size: 0.75rem">@mov.Year</CardSubTitle>
                     <div style="display:flex;gap:8px;flex-direction:row">
                         <div>
-                            <button class="btn btn-outline-primary" @onclick="(e => Rent(mov))">
+                            <button class="btn btn-outline-primary" @onclick="(e => ShowRentModal(mov))">
                                 <span class="bi bi-plus" aria-hidden="true" style="color:#000000;height: 100%"></span>
                             </button>
                         </div>
@@ -38,131 +40,62 @@
     }
 </div>
 <h2>SciFi</h2>
-<div style="overflow-x: auto; white-space: nowrap; scrollbar-width: none">
-    @foreach (var mov in movieList)
-    {
-        if(mov.Genre == "SciFi")
-        {
-            string img_name = mov.Title.ToLower().Replace(' ', '_')+".jpg";
-            <Card Class="mb-4" Style="display:inline-block ;width:18rem; margin-right: 8px">
-                <img class="rounded-top" src="/Posters/@img_name" style="height: 380px; width: 100%"/>
-                <CardBody>
-                    <CardTitle Style="font-size: 1rem">@mov.Title</CardTitle>
-                    <CardSubTitle Class="mb-2 text-muted" Style="font-size: 0.75rem">@mov.Year</CardSubTitle>
-                    <div style="display:flex;gap:8px;flex-direction:row">
-                        <div>
-                            <button class="btn btn-outline-primary" @onclick="(e => Rent(mov))">
-                                <span class="bi bi-plus" aria-hidden="true" style="color:#000000;height: 100%"></span>
-                            </button>
-                        </div>
-                        <div>
-                            <button class="btn btn-outline-primary" @onclick="(e => AddToWTW(mov))">
-                                <span class="bi bi-heart" aria-hidden="true" style="color:#000000;height: 100%"></span>
-                            </button>
-                        </div>
-                    </div>
-                </CardBody>
-            </Card>
-        }
-    }
-</div>
+
 <h2>Animacja</h2>
-<div style="overflow-x: auto; white-space: nowrap; scrollbar-width: none">
-    @foreach (var mov in movieList)
-    {
-        if(mov.Genre == "Animacja")
-        {
-            string img_name = mov.Title.ToLower().Replace(' ', '_')+".jpg";
-            <Card Class="mb-4" Style="display:inline-block ;width:18rem; margin-right: 8px">
-                <img class="rounded-top" src="/Posters/@img_name" style="height: 380px; width: 100%"/>
-                <CardBody>
-                    <CardTitle Style="font-size: 1rem">@mov.Title</CardTitle>
-                    <CardSubTitle Class="mb-2 text-muted" Style="font-size: 0.75rem">@mov.Year</CardSubTitle>
-                    <div style="display:flex;gap:8px;flex-direction:row">
-                        <div>
-                            <button class="btn btn-outline-primary" @onclick="(e => Rent(mov))">
-                                <span class="bi bi-plus" aria-hidden="true" style="color:#000000;height: 100%"></span>
-                            </button>
-                        </div>
-                        <div>
-                            <button class="btn btn-outline-primary" @onclick="(e => AddToWTW(mov))">
-                                <span class="bi bi-heart" aria-hidden="true" style="color:#000000;height: 100%"></span>
-                            </button>
-                        </div>
-                    </div>
-                </CardBody>
-            </Card>
-        }
-    }
-</div>
+
 <h2>Komedia</h2>
-<div style="overflow-x: auto; white-space: nowrap; scrollbar-width: none">
-    @foreach (var mov in movieList)
-    {
-        if(mov.Genre == "Komedia")
-        {
-            string img_name = mov.Title.ToLower().Replace(' ', '_')+".jpg";
-            <Card Class="mb-4" Style="display:inline-block ;width:18rem; margin-right: 8px">
-                <img class="rounded-top" src="/Posters/@img_name" style="height: 380px; width: 100%"/>
-                <CardBody>
-                    <CardTitle Style="font-size: 1rem">@mov.Title</CardTitle>
-                    <CardSubTitle Class="mb-2 text-muted" Style="font-size: 0.75rem">@mov.Year</CardSubTitle>
-                    <div style="display:flex;gap:8px;flex-direction:row">
-                        <div>
-                            <button class="btn btn-outline-primary" @onclick="(e => Rent(mov))">
-                                <span class="bi bi-plus" aria-hidden="true" style="color:#000000;height: 100%"></span>
-                            </button>
-                        </div>
-                        <div>
-                            <button class="btn btn-outline-primary" @onclick="(e => AddToWTW(mov))">
-                                <span class="bi bi-heart" aria-hidden="true" style="color:#000000;height: 100%"></span>
-                            </button>
-                        </div>
-                    </div>
-                </CardBody>
-            </Card>
-        }
-    }
-</div>
+
 <h2>Thriller</h2>
-<div style="overflow-x: auto; white-space: nowrap; scrollbar-width: none">
-    @foreach (var mov in movieList)
-    {
-        if(mov.Genre == "Thriller")
-        {
-            string img_name = mov.Title.ToLower().Replace(' ', '_')+".jpg";
-            <Card Class="mb-4" Style="display:inline-block ;width:18rem; margin-right: 8px">
-                <img class="rounded-top" src="/Posters/@img_name" style="height: 380px; width: 100%"/>
-                <CardBody>
-                    <CardTitle Style="font-size: 1rem">@mov.Title</CardTitle>
-                    <CardSubTitle Class="mb-2 text-muted" Style="font-size: 0.75rem">@mov.Year</CardSubTitle>
-                    <div style="display:flex;gap:8px;flex-direction:row">
-                        <div>
-                            <button class="btn btn-outline-primary" @onclick="(e => Rent(mov))">
-                                <span class="bi bi-plus" aria-hidden="true" style="color:#000000;height: 100%"></span>
-                            </button>
-                        </div>
-                        <div>
-                            <button class="btn btn-outline-primary" @onclick="(e => AddToWTW(mov))">
-                                <span class="bi bi-heart" aria-hidden="true" style="color:#000000;height: 100%"></span>
-                            </button>
-                        </div>
-                    </div>
-                </CardBody>
-            </Card>
-        }
-    }
-</div>
+
+<Modal @ref="modal" Title="Wypożycz" IsVerticallyCentered="true">
+    <BodyTemplate>
+        <div>
+            <label class="form-label">
+                Tytuł, rok:
+                <h5> @_movie.Title, @_movie.Year </h5>
+            </label>
+            <select class="form-control" @bind="rentAdress">
+                @foreach (string adres in WantToWatchPage.adresses)
+                {
+                    <option value="@adres">@adres</option>
+                }
+            </select>
+            <br/>
+            <button class="btn btn-primary" @onclick="(e => Rent(_movie, rentAdress))">Wypożycz</button>
+        </div>
+    </BodyTemplate>
+</Modal>
+<Toasts class="p-3" Messages="@messages" AutoHide="true" Delay="5000" Placement="ToastsPlacement.TopRight" />
 @code
 {
+    private moviesDB db;
+    private Movie _movie { get; set; }
     private List<Movie> movieList = new();
+    List<ToastMessage> messages = new List<ToastMessage>();
+    string rentAdress;
+    
+    [Inject] ToastService ToastService { get; set; } = default!;
+    private Modal modal = default!;
+    
     protected override async Task OnInitializedAsync()
     {
+        db = dbFactory.CreateDbContext();
         movieList = await db.Movies.ToListAsync();
     }
 
-    private async Task Rent(Movie movie)
+    private async Task ShowRentModal(Movie movie)
     {
+        _movie = movie;
+        await modal.ShowAsync();
+    }
+    
+    private async Task Rent(Movie movie, string adres)
+    {
+        if (string.IsNullOrWhiteSpace(adres))
+        {
+            ToastService.Notify(new(ToastType.Danger, $"Coś poszło nie tak"));
+            return;
+        }
         var currentDate = DateOnly.FromDateTime(DateTime.Now);
         string returnDate = currentDate.AddDays(7).ToString("dd/MM/yyyy");
         
@@ -172,13 +105,14 @@
             Year = movie.Year,
             Genre = movie.Genre,
             Rate = null,
-            Note = null,
+            Adres = adres,
             Status = "wypożyczone",
             DataZwrotu = returnDate
         };
         db.MyCollection.Add(CollectionMovie);
         await db.SaveChangesAsync();
-        await ShowAlert(CollectionMovie.Title);
+        ToastService.Notify(new(ToastType.Success, $"Film \"{CollectionMovie.Title}\" został wypożyczony."));
+        await modal.HideAsync();
     }
     
     private async Task ShowAlert(string title)
@@ -196,11 +130,12 @@
         };
         db.WantToWatch.Add(WantToWatchmovie);
         await db.SaveChangesAsync();
-        await ShowAlertWTW(WantToWatchmovie.Title);
+        //await ShowAlertWTW(WantToWatchmovie.Title);
+        ToastService.Notify(new(ToastType.Success, $"Film \"{WantToWatchmovie.Title}\" został dodany do listy do obejrzenia."));
     }
-    private async Task ShowAlertWTW(string title)
+    
+    public void Dispose()
     {
-        var alertMessage = $"Film \"{title}\" został dodany do twojej listy do obejrzenia.";
-        await Js.InvokeVoidAsync("alert", alertMessage);
+        db?.Dispose();
     }
 }
